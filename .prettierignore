@@ -1,0 +1,9 @@
+node_modules
+bun.lock
+dist
+build
+.svelte-kit
+storage
+packages/db/drizzle
+# apps/web memakai konfigurasi prettier & eslint sendiri
+apps/web
