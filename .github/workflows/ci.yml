@@ -8,12 +8,20 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # Bun tidak menimpa variabel yang sudah ada di environment, jadi nilai ini
+      # menang atas .env (yang disalin dari .env.example)
+      DATABASE_URL_TEST: mysql://root:root@127.0.0.1:3306/sifokinerja_v2_test
+      TRUST_PROXY: 'true'
     steps:
       - uses: actions/checkout@v4
+      # MySQL bawaan runner Ubuntu (tanpa Docker), user root / password root
+      - run: sudo systemctl start mysql.service
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
+      - run: cp .env.example .env
       - run: bun run lint
       - run: bun run check
       - run: bun run test

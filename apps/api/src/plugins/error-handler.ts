@@ -24,7 +24,8 @@ export const errorHandler = new Elysia({ name: 'error-handler' }).onError(
 				for (const issue of error.all) {
 					if ('path' in issue) {
 						const key = issue.path.replace(/^\//, '').replaceAll('/', '.') || '_';
-						fields[key] ??= issue.summary ?? issue.message;
+						const custom = (issue as { schema?: { error?: unknown } }).schema?.error;
+						fields[key] ??= typeof custom === 'string' ? custom : (issue.summary ?? issue.message);
 					}
 				}
 				return body('VALIDATION', 'Data yang dikirim tidak valid', fields);

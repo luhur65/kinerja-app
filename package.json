@@ -19,7 +19,8 @@
 		"test:e2e": "bun run --filter @kinerja/web test:e2e",
 		"check": "bun run --filter \"*\" check",
 		"lint": "prettier --check . && bun run --filter @kinerja/web lint",
-		"format": "prettier --write . && bun run --filter @kinerja/web format"
+		"format": "prettier --write . && bun run --filter @kinerja/web format",
+		"db:seed:demo": "bun run --filter @kinerja/db seed:demo"
 	},
 	"devDependencies": {
 		"prettier": "^3.10.1"

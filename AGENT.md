@@ -65,8 +65,9 @@ bun install
 bun run db:generate    # drizzle-kit generate (setelah ubah schema)
 bun run db:migrate     # terapkan migrasi
 bun run db:seed        # seed master data + admin awal
+bun run db:seed:demo   # (dev) akun demo pegawai & pimpinan, password = SEED_DEMO_PASSWORD
 bun run dev            # api (:3001) + web (:5173) paralel
-bun run test           # bun test di semua workspace
+bun run test           # bun test (DB tes: DATABASE_URL_TEST, nama wajib berakhiran _test)
 bun run test:e2e       # playwright
 bun run lint && bun run check   # eslint + svelte-check / tsc
 ```

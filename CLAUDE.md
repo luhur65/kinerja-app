@@ -32,6 +32,17 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - `bun run dev` memakai `--parallel` (jangan `--filter` untuk dev: urutan topologis membuat web menunggu api).
 - Dev: Vite mem-proxy `/api` → `http://localhost:3001`. `bun --watch` di api tidak memantau `packages/*` → restart manual bila skema/shared berubah.
 
+## Gotcha teknis (wajib dibaca)
+
+- **Jangan pakai `t.Numeric` untuk `params` Elysia**: di server Bun sungguhan menyebabkan 500
+  (`Object.defineProperty` pada objek params bawaan Bun). Pakai `idParams` + `toId()` dari `apps/api/src/lib/schema.ts`.
+- Tes API berjalan lewat **server HTTP sungguhan** (`test/helpers.ts` → `listen(0)` + `fetch`), bukan `app.handle()`.
+- Tes memakai database `DATABASE_URL_TEST` (wajib berakhiran `_test`), dibersihkan dengan `DELETE` (bukan `TRUNCATE`, lambat di Windows).
+- `hashPassword` memakai parameter Argon2id ringan **hanya** saat `NODE_ENV=test`.
+- Proteksi route: macro Elysia `{ auth: true }` / `{ auth: { roles: [...], allowPasswordChange } }` → handler menerima `user`, `sessionId`, `meta` (ip, userAgent).
+- Web memanggil API dari server dengan `api(event)` (`#lib/server/api.js`): meneruskan cookie sesi, X-Forwarded-For, user agent. Login: token dari Set-Cookie API disalin ke cookie web (`setSessionCookie`).
+- User sering menjalankan `bun run dev` sendiri (port 5173/3001). Jangan jalankan dev kedua — Vite menolak (`vite:command-lock`). Cek port dulu; jangan matikan proses milik user.
+
 ## Keputusan yang sudah diambil (2026-12-15)
 
 | Topik      | Keputusan                                                                                                                                    |
@@ -44,13 +55,18 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 | Login      | kode pegawai = NIP; password sementara + wajib ganti saat login pertama                                                                      |
 | CSRF       | cek `Origin` di `onRequest` API + cookie `SameSite=Lax`; request tanpa Origin (server SvelteKit) diizinkan                                   |
 | Error API  | `AppError` dikenali via `instanceof` di error handler global → `{ error: { code, message, fields? } }`                                       |
+| Sesi       | Cookie `sifo_sid` tanpa Expires (session cookie); TTL 8 jam ditegakkan server, diperpanjang bila sisa < separuh                              |
+| Rate-limit | 5 gagal / 15 menit per IP+kode (AUTH-04) + 20 gagal / 15 menit per kode lintas IP; tabel `login_attempts`                                    |
+| Akun admin | Endpoint `/users/:id/reset-password` & `/users/:id/status` (bukan di `/pegawai`)                                                             |
+| CI         | MySQL bawaan runner Ubuntu (tanpa Docker) untuk tes integrasi                                                                                |
 | Estimasi   | ±43 hari kerja (±8,5 minggu) untuk 1 developer                                                                                               |
 
 ## Progres
 
 - [x] Fase 0 — fondasi monorepo (shared, db + migrasi + seed, api + health, web + Tailwind + shadcn, CI)
-- [ ] Fase 1 — skema final & seed (sebagian besar selesai di Fase 0)
-- [ ] Fase 2 — auth & RBAC (berikutnya)
+- [x] Fase 1 — skema & seed (tercakup di Fase 0)
+- [x] Fase 2 — auth, sesi, RBAC, rate-limit, ganti/reset password, aktif/nonaktif akun, audit; web: login, guard peran, ganti password, logout
+- [ ] Fase 3 — UI dasar (layout, sidebar per peran, tabel, form, toast) — berikutnya
 
 ## Konteks dari audit aplikasi lama
 

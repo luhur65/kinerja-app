@@ -23,3 +23,4 @@ export const unauthorized = (message = 'Silakan login terlebih dahulu') =>
 export const conflict = (message: string) => new AppError(409, 'CONFLICT', message);
 export const badRequest = (message: string, fields?: Record<string, string>) =>
 	new AppError(400, 'BAD_REQUEST', message, fields);
+export const tooManyRequests = (message: string) => new AppError(429, 'TOO_MANY_ATTEMPTS', message);

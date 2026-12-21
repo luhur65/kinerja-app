@@ -13,7 +13,8 @@
 		"seed": "bun --env-file=../../.env src/seed.ts",
 		"studio": "bun --env-file=../../.env --bun drizzle-kit studio",
 		"check": "tsc -p tsconfig.json",
-		"test": "bun test --pass-with-no-tests"
+		"test": "bun test --pass-with-no-tests",
+		"seed:demo": "bun --env-file=../../.env src/seed-demo.ts"
 	},
 	"dependencies": {
 		"@kinerja/shared": "workspace:*",

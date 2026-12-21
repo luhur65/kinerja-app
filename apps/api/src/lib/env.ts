@@ -22,5 +22,9 @@ export const env = {
 	},
 	get SESSION_TTL_HOURS() {
 		return Number(process.env.SESSION_TTL_HOURS ?? 8);
+	},
+	/** Percayai header X-Forwarded-For (API di belakang SvelteKit / reverse proxy) */
+	get TRUST_PROXY() {
+		return process.env.TRUST_PROXY === 'true';
 	}
 };

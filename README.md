@@ -18,10 +18,12 @@ bun install
 cp .env.example .env        # sesuaikan DATABASE_URL & SEED_ADMIN_PASSWORD
 bun run db:migrate          # membuat database + tabel
 bun run db:seed             # master data + akun admin awal
+bun run db:seed:demo        # (opsional, dev) akun demo pegawai & pimpinan
 bun run dev                 # API :3001 + Web :5173
 ```
 
-Buka http://localhost:5173 — halaman awal menampilkan status koneksi API & database.
+Buka http://localhost:5173 lalu masuk dengan kode `admin` dan `SEED_ADMIN_PASSWORD` (wajib ganti password saat login pertama).
+Akun demo memakai kode = NIP di `packages/db/src/seed-demo.ts` dan password `SEED_DEMO_PASSWORD`.
 
 ## Struktur
 
