@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { api } from '#lib/server/api.js';
+import { setFlash } from '#lib/server/flash.js';
 import { clearSessionCookie } from '#lib/server/session.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -17,6 +18,7 @@ export const actions: Actions = {
 			}
 		}
 		clearSessionCookie(event.cookies);
+		setFlash(event.cookies, 'info', 'Anda telah keluar');
 		redirect(303, '/login');
 	}
 };

@@ -1,6 +1,7 @@
 import { cors } from '@elysiajs/cors';
 import type { Database } from '@kinerja/db';
 import { Elysia } from 'elysia';
+import { auditRoutes } from './modules/audit/audit.routes';
 import { authRoutes } from './modules/auth/auth.routes';
 import { healthRoutes } from './modules/health/health.routes';
 import { usersRoutes } from './modules/users/users.routes';
@@ -29,7 +30,8 @@ export function createApp(deps: AppDeps) {
 		.use(csrf(deps.appOrigin))
 		.use(healthRoutes(deps.db))
 		.use(authRoutes({ db: deps.db, ttlHours, secureCookie: deps.secureCookie ?? false }, auth))
-		.use(usersRoutes({ db: deps.db }, auth));
+		.use(usersRoutes({ db: deps.db }, auth))
+		.use(auditRoutes({ db: deps.db }, auth));
 }
 
 /** Tipe untuk Eden Treaty di apps/web */

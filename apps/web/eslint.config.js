@@ -41,7 +41,9 @@ export default defineConfig(
 	{
 		rules: {
 			// SEC-03: larang {@html} untuk mencegah XSS (AGENT.md §4.3)
-			'svelte/no-at-html-tags': 'error'
+			'svelte/no-at-html-tags': 'error',
+			// Aplikasi di-deploy di root (tanpa base path) dan href menu berasal dari konfigurasi
+			'svelte/no-navigation-without-resolve': 'off'
 		}
 	}
 );

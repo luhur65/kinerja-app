@@ -1,0 +1,38 @@
+/** Aksi yang dicatat ke audit log (AUD-01). Tambahkan di sini saat modul baru dibuat. */
+export const AUDIT_ACTIONS = [
+	'login.success',
+	'login.failed',
+	'login.blocked',
+	'logout',
+	'password.change',
+	'password.reset',
+	'user.activate',
+	'user.deactivate'
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
+export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
+	'login.success': 'Login berhasil',
+	'login.failed': 'Login gagal',
+	'login.blocked': 'Login diblokir (rate-limit)',
+	logout: 'Logout',
+	'password.change': 'Ganti password',
+	'password.reset': 'Reset password',
+	'user.activate': 'Aktifkan akun',
+	'user.deactivate': 'Nonaktifkan akun'
+};
+
+export interface AuditLogItem {
+	id: number;
+	createdAt: string;
+	action: AuditAction;
+	actor: { id: number; kodePegawai: string } | null;
+	entity: string | null;
+	entityId: string | null;
+	ip: string | null;
+	meta: Record<string, unknown> | null;
+}
+
+export function isAuditAction(value: string): value is AuditAction {
+	return (AUDIT_ACTIONS as readonly string[]).includes(value);
+}

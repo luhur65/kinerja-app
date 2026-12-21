@@ -1,5 +1,5 @@
 /**
- * Akun demo untuk development (JANGAN dijalankan di produksi).
+ * Akun demo untuk development (JANGAN dijalankan di produksi): admin, pegawai, pimpinan.
  * Password diambil dari SEED_DEMO_PASSWORD di .env.
  */
 import { eq } from 'drizzle-orm';
@@ -19,9 +19,21 @@ const DEMO: { nip: string; nama: string; role: Exclude<Role, 'admin'>; jk: Jenis
 	{ nip: '197501012000032001', nama: 'Pimpinan Demo', role: 'pimpinan', jk: 'P' }
 ];
 
+const ADMIN_DEMO = 'admin.demo';
+
 const { db, pool } = createDb();
 try {
 	const passwordHash = await Bun.password.hash(password, 'argon2id');
+
+	if (await db.query.users.findFirst({ where: eq(users.kodePegawai, ADMIN_DEMO) })) {
+		console.log(`Akun demo admin (${ADMIN_DEMO}) sudah ada, dilewati.`);
+	} else {
+		await db
+			.insert(users)
+			.values({ kodePegawai: ADMIN_DEMO, passwordHash, role: 'admin', mustChangePassword: false });
+		console.log(`Akun demo admin dibuat: kode ${ADMIN_DEMO}`);
+	}
+
 	for (const d of DEMO) {
 		const existing = await db.query.users.findFirst({ where: eq(users.kodePegawai, d.nip) });
 		if (existing) {

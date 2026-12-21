@@ -2,9 +2,19 @@
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
+	import { toast } from 'svelte-sonner';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { data, children }: LayoutProps = $props();
+
+	// Tampilkan pesan flash dari server sekali saja (dibedakan lewat id)
+	let shownFlash = '';
+	$effect(() => {
+		const flash = data.flash;
+		if (!flash || flash.id === shownFlash) return;
+		shownFlash = flash.id;
+		toast[flash.type](flash.message);
+	});
 </script>
 
 <svelte:head>

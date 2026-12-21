@@ -36,10 +36,16 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 
 - **Jangan pakai `t.Numeric` untuk `params` Elysia**: di server Bun sungguhan menyebabkan 500
   (`Object.defineProperty` pada objek params bawaan Bun). Pakai `idParams` + `toId()` dari `apps/api/src/lib/schema.ts`.
+- **Jangan pakai `t.Optional(t.UnionEnum(...))` untuk query**: Elysia mengisi default = anggota enum pertama bila parameter tidak dikirim (filter diam-diam aktif). Pakai `t.Optional(t.String())` + validasi manual (contoh: `isAuditAction` di `audit.routes.ts`).
+- Koneksi DB memaksa `SET time_zone = '+00:00'` (`packages/db/src/client.ts`); MySQL Laragon berzona WIB sehingga `NOW()` meleset 7 jam tanpa ini. Ada tes regresi `apps/api/src/lib/timezone.test.ts`.
+- Paginasi API: `pageQuery` + `toPage()` (`apps/api/src/lib/pagination.ts`), respons `{ data, meta }`; pencarian LIKE wajib lewat `containsPattern()` (escape `%`/`_`).
 - Tes API berjalan lewat **server HTTP sungguhan** (`test/helpers.ts` → `listen(0)` + `fetch`), bukan `app.handle()`.
 - Tes memakai database `DATABASE_URL_TEST` (wajib berakhiran `_test`), dibersihkan dengan `DELETE` (bukan `TRUNCATE`, lambat di Windows).
 - `hashPassword` memakai parameter Argon2id ringan **hanya** saat `NODE_ENV=test`.
 - Proteksi route: macro Elysia `{ auth: true }` / `{ auth: { roles: [...], allowPasswordChange } }` → handler menerima `user`, `sessionId`, `meta` (ip, userAgent).
+- Web: load function memakai `unwrap(await api(event).x.get(...), event.url)` (`#lib/server/load.js`) — 401 → login, error lain → halaman error. Pesan sukses setelah redirect: `setFlash(cookies, type, pesan)` (`#lib/server/flash.js`) → toast otomatis.
+- Komponen aplikasi ada di `#lib/components/app/` (tipe `Column<T>` di `data-table.ts`, bukan di file .svelte, agar ESLint bisa membacanya). Menu sidebar: tambah item di `NAV` (`#lib/nav.ts`), set `ready: true` saat halaman jadi.
+- Akun dev: `admin.demo` (tidak wajib ganti password) + demo pegawai/pimpinan, password `SEED_DEMO_PASSWORD`.
 - Web memanggil API dari server dengan `api(event)` (`#lib/server/api.js`): meneruskan cookie sesi, X-Forwarded-For, user agent. Login: token dari Set-Cookie API disalin ke cookie web (`setSessionCookie`).
 - User sering menjalankan `bun run dev` sendiri (port 5173/3001). Jangan jalankan dev kedua — Vite menolak (`vite:command-lock`). Cek port dulu; jangan matikan proses milik user.
 
@@ -66,7 +72,8 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - [x] Fase 0 — fondasi monorepo (shared, db + migrasi + seed, api + health, web + Tailwind + shadcn, CI)
 - [x] Fase 1 — skema & seed (tercakup di Fase 0)
 - [x] Fase 2 — auth, sesi, RBAC, rate-limit, ganti/reset password, aktif/nonaktif akun, audit; web: login, guard peran, ganti password, logout
-- [ ] Fase 3 — UI dasar (layout, sidebar per peran, tabel, form, toast) — berikutnya
+- [x] Fase 3 — UI dasar: sidebar per peran (`#lib/nav.ts`), header + breadcrumb + menu user, DataTable/Pager berbasis URL, PageHeader, FormField, ConfirmDialog, StatusBadge, EmptyState, flash toast, halaman error; contoh nyata: Log Audit (AUD-02)
+- [ ] Fase 4 — master data (jabatan, pangkat, golongan, wilayah) — berikutnya
 
 ## Konteks dari audit aplikasi lama
 

@@ -2,6 +2,7 @@ import { ROLE_HOME } from '@kinerja/shared';
 import { fail, redirect } from '@sveltejs/kit';
 import { fieldErrors, formString } from '#lib/server/form.js';
 import { api, toApiFailure } from '#lib/server/api.js';
+import { setFlash } from '#lib/server/flash.js';
 import type { Actions } from './$types';
 
 export const actions: Actions = {
@@ -26,6 +27,7 @@ export const actions: Actions = {
 		}
 
 		const role = event.locals.user?.role;
-		redirect(303, role ? `${ROLE_HOME[role]}?pesan=password-diganti` : '/login');
+		setFlash(event.cookies, 'success', 'Password berhasil diganti');
+		redirect(303, role ? ROLE_HOME[role] : '/login');
 	}
 };

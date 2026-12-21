@@ -105,7 +105,9 @@ Aturan ini menutup celah yang ditemukan di aplikasi Laravel lama. **Jangan dilan
 - Tanggal disimpan UTC di DB, ditampilkan `Asia/Jakarta` dengan `Intl.DateTimeFormat('id-ID')`.
 - Svelte 5: pakai runes (`$state`, `$derived`, `$props`), bukan store lama, kecuali perlu.
 - Form: SvelteKit form actions + `use:enhance`; tampilkan error per-field dari respons API (`fields`).
-- Komponen UI: gunakan shadcn-svelte terlebih dahulu sebelum membuat komponen baru.
+- Komponen UI: gunakan shadcn-svelte terlebih dahulu sebelum membuat komponen baru. Komponen aplikasi siap pakai di `apps/web/src/lib/components/app/`: `PageHeader`, `DataTable` (+ `Pager`, state di URL: `q`, `page`, `pageSize`, filter), `FormField`, `ConfirmDialog`, `StatusBadge`, `EmptyState`, `ErrorView`.
+- Daftar/tabel: state pencarian, filter, dan halaman selalu di query string (bisa dibagikan & di-refresh); form filter memakai `method="GET"`.
+- Format tanggal hanya lewat `formatTanggal` / `formatTanggalWaktu` dari `@kinerja/shared` (zona Asia/Jakarta).
 
 ## 6. Alur Kerja per Tugas
 

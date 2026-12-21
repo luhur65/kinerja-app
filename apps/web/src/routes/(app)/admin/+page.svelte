@@ -1,14 +1,22 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/app/empty-state.svelte';
+	import PageHeader from '#lib/components/app/page-header.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 </script>
 
-<svelte:head><title>Dashboard Admin · SIFO Kinerja</title></svelte:head>
+<PageHeader
+	title="Dashboard Admin"
+	description="Selamat datang, {data.user.nama ?? data.user.kodePegawai}."
+/>
 
 <Card.Root>
-	<Card.Header>
-		<Card.Title><h1 class="text-lg font-semibold">Dashboard Admin</h1></Card.Title>
-		<Card.Description>
-			Menu master data, pegawai, verifikasi & laporan hadir di fase berikutnya.
-		</Card.Description>
-	</Card.Header>
+	<Card.Content>
+		<EmptyState
+			title="Belum ada ringkasan"
+			description="Ringkasan statistik (pegawai aktif, kinerja menunggu verifikasi, dll.) hadir di Fase 9."
+		/>
+	</Card.Content>
 </Card.Root>
