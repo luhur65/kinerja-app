@@ -73,8 +73,8 @@ export const NAV: Record<Role, NavGroup[]> = {
 		{
 			label: 'Kinerja',
 			items: [
-				{ title: 'Kinerja Saya', href: '/pegawai/kinerja', icon: List, ready: false },
-				{ title: 'Input Kinerja', href: '/pegawai/kinerja/baru', icon: Plus, ready: false }
+				{ title: 'Kinerja Saya', href: '/pegawai/kinerja', icon: List, ready: true },
+				{ title: 'Input Kinerja', href: '/pegawai/kinerja/baru', icon: Plus, ready: true }
 			]
 		},
 		{

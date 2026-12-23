@@ -2,12 +2,14 @@
 	import { page } from '$app/state';
 	import { APP_NAME, type Role } from '@kinerja/shared';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
-	import { NAV, isNavActive } from '#lib/nav.js';
+	import { NAV, findNav } from '#lib/nav.js';
 
 	let { role }: { role: Role } = $props();
 
 	const sidebar = Sidebar.useSidebar();
 	const groups = $derived(NAV[role]);
+	// Hanya satu item aktif: yang paling cocok dengan alamat saat ini
+	const active = $derived(findNav(role, page.url.pathname)?.item);
 </script>
 
 <Sidebar.Root collapsible="icon">
@@ -36,16 +38,13 @@
 						{#each group.items as item (item.href)}
 							<Sidebar.MenuItem>
 								{#if item.ready}
-									<Sidebar.MenuButton
-										isActive={isNavActive(item, page.url.pathname)}
-										tooltipContent={item.title}
-									>
+									<Sidebar.MenuButton isActive={item === active} tooltipContent={item.title}>
 										{#snippet child({ props })}
 											<a
 												href={item.href}
 												{...props}
 												type={undefined}
-												aria-current={isNavActive(item, page.url.pathname) ? 'page' : undefined}
+												aria-current={item === active ? 'page' : undefined}
 												onclick={() => sidebar.setOpenMobile(false)}
 											>
 												<item.icon />

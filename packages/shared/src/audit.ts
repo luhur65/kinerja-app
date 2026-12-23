@@ -14,7 +14,9 @@ export const AUDIT_ACTIONS = [
 	'pegawai.create',
 	'pegawai.update',
 	'pegawai.foto',
-	'profil.update'
+	'profil.update',
+	'kinerja.resubmit',
+	'kinerja.delete'
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -33,7 +35,9 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
 	'pegawai.create': 'Tambah pegawai',
 	'pegawai.update': 'Ubah data pegawai',
 	'pegawai.foto': 'Ganti foto pegawai',
-	'profil.update': 'Ubah profil sendiri'
+	'profil.update': 'Ubah profil sendiri',
+	'kinerja.resubmit': 'Ajukan ulang kinerja',
+	'kinerja.delete': 'Hapus kinerja'
 };
 
 export interface AuditLogItem {

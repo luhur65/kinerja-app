@@ -2,7 +2,7 @@ import type { Database } from '@kinerja/db';
 import { PEGAWAI_FIELDS, STATUS_PEGAWAI, type PegawaiInput } from '@kinerja/shared';
 import { Elysia, t } from 'elysia';
 import { AppError, notFound } from '../../lib/errors';
-import type { FotoStorage } from '../../lib/foto-storage';
+import type { FileStorage } from '../../lib/file-storage';
 import { pageQuery, toPage } from '../../lib/pagination';
 import { idParams, toId } from '../../lib/schema';
 import type { AuthPlugin } from '../../plugins/auth';
@@ -18,7 +18,7 @@ import {
 
 export interface PegawaiDeps {
 	db: Database;
-	foto: FotoStorage;
+	foto: FileStorage;
 }
 
 export const fotoBody = t.Object({ foto: t.File({ error: 'Pilih berkas foto terlebih dahulu' }) });

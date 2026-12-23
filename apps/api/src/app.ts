@@ -4,11 +4,12 @@ import { Elysia } from 'elysia';
 import { auditRoutes } from './modules/audit/audit.routes';
 import { authRoutes } from './modules/auth/auth.routes';
 import { healthRoutes } from './modules/health/health.routes';
+import { myKinerjaRoutes } from './modules/kinerja/my-kinerja.routes';
 import { masterRoutes } from './modules/master/master.routes';
 import { meRoutes } from './modules/pegawai/me.routes';
 import { pegawaiRoutes } from './modules/pegawai/pegawai.routes';
 import { usersRoutes } from './modules/users/users.routes';
-import { createFotoStorage } from './lib/foto-storage';
+import { createFotoStorage, createLampiranStorage } from './lib/file-storage';
 import { authPlugin } from './plugins/auth';
 import { csrf } from './plugins/csrf';
 import { errorHandler } from './plugins/error-handler';
@@ -30,7 +31,9 @@ export function createApp(deps: AppDeps) {
 	const ttlHours = deps.sessionTtlHours ?? 8;
 	const auth = authPlugin({ db: deps.db, ttlHours, trustProxy: deps.trustProxy ?? false });
 
-	const foto = createFotoStorage(deps.storageDir ?? 'storage');
+	const storageDir = deps.storageDir ?? 'storage';
+	const foto = createFotoStorage(storageDir);
+	const lampiran = createLampiranStorage(storageDir);
 
 	// Batas body menyeluruh; batas per berkas lebih kecil dan dicek terpisah
 	return new Elysia({ prefix: '/api/v1', serve: { maxRequestBodySize: 8 * 1024 * 1024 } })
@@ -43,7 +46,8 @@ export function createApp(deps: AppDeps) {
 		.use(auditRoutes({ db: deps.db }, auth))
 		.use(masterRoutes({ db: deps.db }, auth))
 		.use(pegawaiRoutes({ db: deps.db, foto }, auth))
-		.use(meRoutes({ db: deps.db, foto }, auth));
+		.use(meRoutes({ db: deps.db, foto }, auth))
+		.use(myKinerjaRoutes({ db: deps.db, lampiran }, auth));
 }
 
 /** Tipe untuk Eden Treaty di apps/web */

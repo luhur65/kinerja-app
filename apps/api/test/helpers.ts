@@ -1,7 +1,7 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createDb, users, type Database } from '@kinerja/db';
+import { createDb, pegawai, users, type Database } from '@kinerja/db';
 import { SESSION_COOKIE, type Role } from '@kinerja/shared';
 import { sql } from 'drizzle-orm';
 import { createApp } from '../src/app';
@@ -72,6 +72,19 @@ export async function createUser(input: {
 		})
 		.$returningId();
 	return res!.id;
+}
+
+/** Buat akun beserta data pegawainya; NIP = `nip` 18 angka. */
+export async function createPegawaiUser(
+	nip: string,
+	role: 'pegawai' | 'pimpinan' = 'pegawai'
+): Promise<{ userId: number; pegawaiId: number }> {
+	const userId = await createUser({ kode: nip, password: 'pegawai-pass-1', role });
+	const [p] = await testDb()
+		.insert(pegawai)
+		.values({ userId, nip, nama: `Pegawai ${nip.slice(-3)}`, jenisKelamin: 'L' })
+		.$returningId();
+	return { userId, pegawaiId: p!.id };
 }
 
 export interface CallOptions {

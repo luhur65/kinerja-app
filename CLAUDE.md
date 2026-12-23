@@ -43,7 +43,11 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - Error unique/foreign key MySQL dikenali lewat `isDuplicate(error, kolom)` / `isReferenced(error)` (`apps/api/src/lib/db-error.ts`), lalu diubah menjadi 409.
 - Aktif/nonaktif pegawai hanya lewat `PATCH /users/:id/status`: `users.isActive` dan `pegawai.deletedAt` selalu berubah bersama.
 - Isian form pegawai dikirim sebagai teks lengkap (`PEGAWAI_FIELDS`), divalidasi di `pegawai.input.ts`; field yang tidak dikirim → 422, bukan dikosongkan.
-- Unggahan: `createFotoStorage` (cek isi berkas, nama acak, `STORAGE_DIR` di luar folder publik), disajikan lewat endpoint ber-guard. Produksi: set `BODY_SIZE_LIMIT=8M` untuk adapter-node (default 512K) dan ikutkan `storage/` dalam backup.
+- Unggahan: `apps/api/src/lib/file-storage.ts` (`createFotoStorage`, `createLampiranStorage`): cek isi berkas, nama acak, `STORAGE_DIR` di luar folder publik, disajikan lewat endpoint ber-guard. Produksi: set `BODY_SIZE_LIMIT=8M` untuk adapter-node (default 512K) dan ikutkan `storage/` dalam backup.
+- Kinerja milik sendiri hanya lewat `my-kinerja.service.ts`: setiap query memakai `owned(owner, kode)`. Perubahan status wajib mengunci baris (`for update`) dalam transaksi; verifikasi admin (Fase 7) harus memakai pola yang sama.
+- Kode `KIN-YYYYMM-NNNNNN`: bulan input (WIB) + ID baris, jadi nomornya tidak berurutan per bulan.
+- Tanggal & jam dari form selalu WIB: `fromWib` / `toWib` / `wibRange` di `@kinerja/shared`.
+- Teks dan berkas dikirim terpisah (JSON lalu multipart), jangan digabung: parser multipart Elysia mengubah teks berbentuk JSON sah (mis. `[1, 2]`) menjadi objek sehingga ditolak 422.
 - Password sementara dikembalikan langsung dari form action (tanpa redirect) agar tidak masuk URL, cookie, atau log.
 - Tes API berjalan lewat **server HTTP sungguhan** (`test/helpers.ts` → `listen(0)` + `fetch`), bukan `app.handle()`.
 - Tes memakai database `DATABASE_URL_TEST` (wajib berakhiran `_test`), dibersihkan dengan `DELETE` (bukan `TRUNCATE`, lambat di Windows).
@@ -83,7 +87,8 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - [x] Fase 3 — UI dasar: sidebar per peran (`#lib/nav.ts`), header + breadcrumb + menu user, DataTable/Pager berbasis URL, PageHeader, FormField, ConfirmDialog, StatusBadge, EmptyState, flash toast, halaman error; contoh nyata: Log Audit (AUD-02)
 - [x] Fase 4 — master data: API generik `/master/:entity` + halaman CRUD `/admin/master/[entity]` (kode otomatis, proteksi hapus bila dipakai, audit)
 - [x] Fase 5 — pegawai + akun (`/admin/pegawai`), kredensial sekali tampil, foto, reset password, aktif/nonaktif, profil sendiri (`/profil`)
-- [ ] Fase 6 — kinerja pegawai — berikutnya
+- [x] Fase 6 — kinerja pegawai (`/pegawai/kinerja`): input, riwayat, detail, ubah/hapus, ajukan ulang, lampiran
+- [ ] Fase 7 — verifikasi & evaluasi oleh admin — berikutnya
 
 ## Konteks dari audit aplikasi lama
 

@@ -8,3 +8,4 @@ export * from './pagination';
 export * from './audit';
 export * from './master';
 export * from './pegawai';
+export * from './wib';

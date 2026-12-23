@@ -22,7 +22,7 @@ import { and, asc, count, eq, like, or, type SQL } from 'drizzle-orm';
 import { generateTempPassword, hashPassword } from '../../lib/crypto';
 import { isDuplicate, isMissingReference } from '../../lib/db-error';
 import { AppError, notFound } from '../../lib/errors';
-import type { FotoStorage } from '../../lib/foto-storage';
+import type { FileStorage } from '../../lib/file-storage';
 import { containsPattern } from '../../lib/sql';
 import { logAudit } from '../audit/audit.service';
 import { parsePegawai, parseProfil } from './pegawai.input';
@@ -235,7 +235,7 @@ export async function updateProfil(
 
 export async function setFoto(
 	db: Database,
-	storage: FotoStorage,
+	storage: FileStorage,
 	actor: Actor,
 	id: number,
 	file: File
@@ -255,7 +255,7 @@ export async function setFoto(
 
 export async function fotoResponse(
 	db: Database,
-	storage: FotoStorage,
+	storage: FileStorage,
 	id: number
 ): Promise<Response> {
 	const { fotoPath } = await findFoto(db, id);
