@@ -15,7 +15,9 @@ export function api(event: Pick<RequestEvent, 'cookies' | 'request' | 'getClient
 		'user-agent': event.request.headers.get('user-agent') ?? 'sifo-web'
 	};
 	if (token) headers.cookie = `${SESSION_COOKIE}=${token}`;
-	return treaty<App>(API_URL, { headers }).api.v1;
+	// parseDate bawaan Eden mengubah teks "2026-12-24" menjadi Date: input tanggal jadi kosong
+	// dan tersimpan kosong. Biarkan string apa adanya, sesuai tipe API.
+	return treaty<App>(API_URL, { headers, parseDate: false }).api.v1;
 }
 
 function safeClientAddress(event: Pick<RequestEvent, 'getClientAddress'>): string {
