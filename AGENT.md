@@ -17,7 +17,7 @@ Spesifikasi produk ada di [PRD.md](PRD.md) — PRD adalah sumber kebenaran untuk
 | ORM                       | **Drizzle ORM** + `drizzle-kit`, driver `mysql2`                            |
 | Database                  | **MySQL 8**                                                                 |
 | Hash password             | `Bun.password` (Argon2id)                                                   |
-| Export                    | `pdfmake` (PDF), `exceljs` (XLSX)                                           |
+| Export                    | Stimulsoft Reports.JS 2021.3.6 (template `.mrt`, PDF & XLSX di browser)     |
 | Tes                       | `bun test` (unit & integrasi API), **Playwright** (E2E)                     |
 | Lint/format               | ESLint + Prettier (`prettier-plugin-svelte`, `prettier-plugin-tailwindcss`) |
 

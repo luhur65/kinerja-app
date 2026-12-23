@@ -23,7 +23,7 @@ const evaluasiBody = t.Object({
 	keterangan: text
 });
 
-/** Verifikasi & evaluasi kinerja semua pegawai oleh admin (VER-01..04, EVA-01..06). */
+/** Verifikasi & evaluasi oleh admin (VER-01..04, EVA-01..06); pimpinan hanya membaca detail. */
 export const kinerjaRoutes = (
 	{ db, lampiran }: { db: Database; lampiran: FileStorage },
 	plugin: AuthPlugin
@@ -60,7 +60,7 @@ export const kinerjaRoutes = (
 			}
 		)
 		.get('/:kode', ({ params }) => getKinerja(db, params.kode), {
-			auth: { roles: ['admin'] },
+			auth: { roles: ['admin', 'pimpinan'] },
 			params: kodeParams
 		})
 		.delete(
@@ -70,7 +70,7 @@ export const kinerjaRoutes = (
 			{ auth: { roles: ['admin'] }, params: kodeParams }
 		)
 		.get('/:kode/lampiran', ({ params }) => lampiranKinerja(db, lampiran, params.kode), {
-			auth: { roles: ['admin'] },
+			auth: { roles: ['admin', 'pimpinan'] },
 			params: kodeParams
 		})
 		.post(

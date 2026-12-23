@@ -55,7 +55,7 @@ export const NAV: Record<Role, NavGroup[]> = {
 			items: [
 				{ title: 'Verifikasi', href: '/admin/kinerja', icon: ClipboardCheck, ready: true },
 				{ title: 'Evaluasi', href: '/admin/evaluasi', icon: Star, ready: true },
-				{ title: 'Laporan', href: '/admin/laporan', icon: FileText, ready: false }
+				{ title: 'Laporan', href: '/laporan', icon: FileText, ready: true }
 			]
 		},
 		{
@@ -74,7 +74,8 @@ export const NAV: Record<Role, NavGroup[]> = {
 			label: 'Kinerja',
 			items: [
 				{ title: 'Kinerja Saya', href: '/pegawai/kinerja', icon: List, ready: true },
-				{ title: 'Input Kinerja', href: '/pegawai/kinerja/baru', icon: Plus, ready: true }
+				{ title: 'Input Kinerja', href: '/pegawai/kinerja/baru', icon: Plus, ready: true },
+				{ title: 'Laporan Saya', href: '/pegawai/laporan', icon: FileText, ready: true }
 			]
 		},
 		{
@@ -91,7 +92,7 @@ export const NAV: Record<Role, NavGroup[]> = {
 		},
 		{
 			label: 'Kinerja',
-			items: [{ title: 'Laporan', href: '/pimpinan/laporan', icon: FileText, ready: false }]
+			items: [{ title: 'Laporan', href: '/laporan', icon: FileText, ready: true }]
 		},
 		{
 			label: 'Akun',

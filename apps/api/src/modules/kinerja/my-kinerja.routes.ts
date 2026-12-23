@@ -6,7 +6,7 @@ import type { FileStorage } from '../../lib/file-storage';
 import { ownPegawaiId } from '../../lib/own-pegawai';
 import { pageQuery, toPage } from '../../lib/pagination';
 import type { RequestMeta } from '../../lib/request-meta';
-import { kodeParams as params } from '../../lib/schema';
+import { kodeParams as params, optionalBulan, optionalTahun } from '../../lib/schema';
 import type { AuthPlugin } from '../../plugins/auth';
 import {
 	createKinerja,
@@ -67,8 +67,8 @@ export const myKinerjaRoutes = (
 				query: t.Object({
 					...pageQuery,
 					q: t.Optional(t.String({ maxLength: 100 })),
-					bulan: t.Optional(t.String({ pattern: '^([1-9]|1[0-2])?$', error: 'Bulan tidak valid' })),
-					tahun: t.Optional(t.String({ pattern: '^(20[0-9]{2})?$', error: 'Tahun tidak valid' })),
+					bulan: optionalBulan,
+					tahun: optionalTahun,
 					status: t.Optional(t.String({ maxLength: 20 }))
 				})
 			}

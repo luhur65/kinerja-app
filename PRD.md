@@ -232,24 +232,24 @@ kinerja-v2/ (Bun workspaces)
 
 - **Komunikasi**: web → api via **Eden Treaty** (tipe dari `App` Elysia). Di produksi satu origin: Caddy meneruskan `/api/*` ke Elysia, sisanya ke SvelteKit (cookie sesi berlaku untuk keduanya).
 - **Load data**: SvelteKit `+page.server.ts` memanggil API dengan meneruskan cookie; form memakai form actions → API.
-- **Export**: PDF dengan `pdfmake`, Excel dengan `exceljs`, dibuat di API.
+- **Export**: Stimulsoft Reports.JS (template `.mrt`) di browser untuk pratinjau, cetak, PDF, dan Excel; data dari API.
 - **Penyimpanan file**: disk lokal `storage/` (di luar publik), disajikan lewat endpoint API yang memeriksa hak akses.
 
 ### Ringkasan endpoint API (`/api/v1`)
 
-| Grup              | Endpoint                                                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| auth              | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`                                                      |
-| akun (admin)      | `POST /users/:id/reset-password`, `PATCH /users/:id/status` `{isActive}` — dipakai juga oleh halaman pegawai (AUTH-07/08)                  |
-| master            | `GET/POST /master/:entity`, `GET/PATCH/DELETE /master/:entity/:id` (`entity`: `jabatan`, `pangkat`, `golongan`, `wilayah`)                 |
-| pegawai           | `GET/POST /pegawai`, `GET /pegawai/opsi`, `GET/PATCH /pegawai/:id`, `GET/POST /pegawai/:id/foto`; nonaktif lewat `PATCH /users/:id/status` |
-| profil            | `GET/PATCH /me/profil`, `POST /me/foto`                                                                                                    |
-| kinerja (pegawai) | `GET/POST /me/kinerja`, `GET/PATCH/DELETE /me/kinerja/:kode`, `GET/POST/DELETE /me/kinerja/:kode/lampiran`                                 |
-| kinerja (admin)   | `GET /kinerja`, `GET/DELETE /kinerja/:kode`, `GET /kinerja/:kode/lampiran`, `POST /kinerja/:kode/verifikasi` `{status, alasan, versi}`     |
-| evaluasi          | `GET /evaluasi`, `POST/PATCH/DELETE /kinerja/:kode/evaluasi` (detail evaluasi ikut di `GET /kinerja/:kode`)                                |
-| laporan           | `GET /laporan`, `GET /laporan/rekap`, `GET /laporan/export.pdf`, `GET /laporan/export.xlsx`, `GET /me/laporan.pdf`                         |
-| dashboard         | `GET /dashboard` (isi menyesuaikan peran)                                                                                                  |
-| audit             | `GET /audit`                                                                                                                               |
+| Grup              | Endpoint                                                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| auth              | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`                                                                          |
+| akun (admin)      | `POST /users/:id/reset-password`, `PATCH /users/:id/status` `{isActive}` — dipakai juga oleh halaman pegawai (AUTH-07/08)                                      |
+| master            | `GET/POST /master/:entity`, `GET/PATCH/DELETE /master/:entity/:id` (`entity`: `jabatan`, `pangkat`, `golongan`, `wilayah`)                                     |
+| pegawai           | `GET/POST /pegawai`, `GET /pegawai/opsi`, `GET/PATCH /pegawai/:id`, `GET/POST /pegawai/:id/foto`; nonaktif lewat `PATCH /users/:id/status`                     |
+| profil            | `GET/PATCH /me/profil`, `POST /me/foto`                                                                                                                        |
+| kinerja (pegawai) | `GET/POST /me/kinerja`, `GET/PATCH/DELETE /me/kinerja/:kode`, `GET/POST/DELETE /me/kinerja/:kode/lampiran`                                                     |
+| kinerja (admin)   | `GET /kinerja`, `GET/DELETE /kinerja/:kode`, `GET /kinerja/:kode/lampiran`, `POST /kinerja/:kode/verifikasi` `{status, alasan, versi}`                         |
+| evaluasi          | `GET /evaluasi`, `POST/PATCH/DELETE /kinerja/:kode/evaluasi` (detail evaluasi ikut di `GET /kinerja/:kode`)                                                    |
+| laporan           | `GET /laporan`, `GET /laporan/opsi`, `GET /laporan/rekap`, `GET /laporan/cetak` (data cetak), `GET /me/laporan`; PDF & Excel dibuat di browser oleh Stimulsoft |
+| dashboard         | `GET /dashboard` (isi menyesuaikan peran)                                                                                                                      |
+| audit             | `GET /audit`                                                                                                                                                   |
 
 ## 10. Rencana & Estimasi
 

@@ -56,6 +56,10 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - Proteksi route: macro Elysia `{ auth: true }` / `{ auth: { roles: [...], allowPasswordChange } }` → handler menerima `user`, `sessionId`, `meta` (ip, userAgent).
 - Web: load function memakai `unwrap(await api(event).x.get(...), event.url)` (`#lib/server/load.js`) — 401 → login, error lain → halaman error. Pesan sukses setelah redirect: `setFlash(cookies, type, pesan)` (`#lib/server/flash.js`) → toast otomatis.
 - Komponen aplikasi ada di `#lib/components/app/` (tipe `Column<T>` di `data-table.ts`, bukan di file .svelte, agar ESLint bisa membacanya). Menu sidebar: tambah item di `NAV` (`#lib/nav.ts`), set `ready: true` saat halaman jadi.
+- Laporan memakai **Stimulsoft Reports.JS 2021.3.6** (npm `stimulsoft-reports-js`, versi dikunci, berlisensi komersial). Kunci ada di `.env` `STIMULSOFT_LICENSE_KEY` (isi `license.key`), dikirim hanya ke pengguna yang sudah login; tanpa kunci viewer menampilkan "Your trial has expired". Repo ini publik: **jangan commit kunci atau berkas library**.
+- Template laporan: `apps/web/src/lib/laporan/*.mrt` (bisa diedit di Stimulsoft Designer), sumber data `Info` (kop, satu baris) dan `Kinerja`/`Rekap`, disusun di `#lib/server/laporan.js`. Semua nilai dikirim sebagai data, jangan dirangkai ke ekspresi `{...}`.
+- Render laporan di Node menghasilkan huruf bertumpuk (tidak ada pengukur font); nilai tampilannya hanya di browser.
+- Cetak dibatasi `LAPORAN_MAX_BARIS`; lebih dari itu 422, tidak pernah dipotong diam-diam.
 - Akun dev: `admin.demo` (tidak wajib ganti password) + demo pegawai/pimpinan, password `SEED_DEMO_PASSWORD`.
 - Klien Eden wajib `parseDate: false` (sudah di `api(event)`): bawaannya mengubah teks `YYYY-MM-DD` menjadi `Date`, sehingga input tanggal kosong dan tersimpan kosong.
 - Web memanggil API dari server dengan `api(event)` (`#lib/server/api.js`): meneruskan cookie sesi, X-Forwarded-For, user agent. Login: token dari Set-Cookie API disalin ke cookie web (`setSessionCookie`).
@@ -78,6 +82,7 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 | Master data | Satu modul generik `/master/:entity` (jabatan, pangkat, golongan, wilayah), konfigurasi di `packages/shared/src/master.ts`; kode = nomor terbesar + 1 |
 | Template    | Kerangka generik diekstrak ke `G:\svelte-elysia-drizzle-template` (tanpa domain kinerja)                                                              |
 | Akun admin  | Endpoint `/users/:id/reset-password` & `/users/:id/status` (bukan di `/pegawai`)                                                                      |
+| Laporan     | Stimulsoft Reports.JS 2021.3.6 di browser (menggantikan pdfmake/exceljs); lisensi milik user/kantor (dikonfirmasi 2026-12-24)                         |
 | CI          | MySQL bawaan runner Ubuntu (tanpa Docker) untuk tes integrasi                                                                                         |
 | Estimasi    | ±43 hari kerja (±8,5 minggu) untuk 1 developer                                                                                                        |
 
@@ -91,7 +96,7 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - [x] Fase 5 — pegawai + akun (`/admin/pegawai`), kredensial sekali tampil, foto, reset password, aktif/nonaktif, profil sendiri (`/profil`)
 - [x] Fase 6 — kinerja pegawai (`/pegawai/kinerja`): input, riwayat, detail, ubah/hapus, ajukan ulang, lampiran
 - [x] Fase 7 — verifikasi & evaluasi oleh admin (`/admin/kinerja`, `/admin/evaluasi`)
-- [ ] Fase 8 — laporan + export PDF/Excel — berikutnya
+- [ ] Fase 8 — laporan (`/laporan`, `/laporan/rekap`, `/laporan/cetak`, `/pegawai/laporan`) dengan Stimulsoft: kode selesai, uji PDF/Excel menunggu kunci lisensi di `.env`
 
 ## Konteks dari audit aplikasi lama
 

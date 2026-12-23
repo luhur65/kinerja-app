@@ -12,5 +12,9 @@ export const variables = defineEnvVars({
 			}
 			return url;
 		}
+	},
+	STIMULSOFT_LICENSE_KEY: {
+		description: 'Isi license.key Stimulsoft; kosong = laporan bertanda air Trial',
+		schema: (value) => value?.trim() ?? ''
 	}
 });

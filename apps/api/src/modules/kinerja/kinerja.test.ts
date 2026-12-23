@@ -63,7 +63,7 @@ describe.skipIf(!hasTestDb)('verifikasi & evaluasi (VER-01..04, EVA-01..06)', ()
 		return { app, adminId, a, admin, peg, add, get, verify, nilaiKinerja, list };
 	}
 
-	test('hanya admin: pegawai & pimpinan → 403, tanpa login → 401', async () => {
+	test('hanya admin; pimpinan hanya membaca detail; tanpa login → 401', async () => {
 		const { app, peg, add, get } = await setup();
 		const kode = await add();
 		const { versi } = await get(kode);
@@ -82,7 +82,12 @@ describe.skipIf(!hasTestDb)('verifikasi & evaluasi (VER-01..04, EVA-01..06)', ()
 		];
 		for (const { path, ...opts } of requests) {
 			expect((await call(app, path, { ...opts, cookie: peg })).status).toBe(403);
-			expect((await call(app, path, { ...opts, cookie: pim })).status).toBe(403);
+			const baca = path === `/kinerja/${kode}` && !('method' in opts);
+			// Lampiran memang tidak ada (404), tetapi pimpinan tidak ditolak
+			const lampiran = path.endsWith('/lampiran');
+			expect((await call(app, path, { ...opts, cookie: pim })).status).toBe(
+				baca ? 200 : lampiran ? 404 : 403
+			);
 			expect((await call(app, path, opts)).status).toBe(401);
 		}
 		expect((await get(kode)).status).toBe('menunggu');

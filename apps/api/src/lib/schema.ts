@@ -41,3 +41,10 @@ export function wibDays(query: { dari?: string; sampai?: string }): { from?: Dat
 	const last = start('sampai');
 	return { from: start('dari'), to: last && new Date(last.getTime() + 24 * 3600_000) };
 }
+
+export const optionalBulan = t.Optional(
+	t.String({ pattern: '^([1-9]|1[0-2])?$', error: 'Bulan tidak valid' })
+);
+export const optionalTahun = t.Optional(
+	t.String({ pattern: '^(20[0-9]{2})?$', error: 'Tahun tidak valid' })
+);

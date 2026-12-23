@@ -20,7 +20,7 @@ import { containsPattern } from '../../lib/sql';
 import { logAudit } from '../audit/audit.service';
 import { toKinerjaDetail } from './kinerja.mapper';
 
-/** Pengelolaan kinerja semua pegawai; hanya dipanggil dari route admin. */
+/** Pengelolaan kinerja semua pegawai; hanya dipanggil dari route admin (dan pimpinan untuk membaca). */
 export interface Actor {
 	userId: number;
 	ip: string;
@@ -35,6 +35,7 @@ export interface KinerjaQuery {
 	pageSize: number;
 	q?: string;
 	wilayahId?: number;
+	pegawaiId?: number;
 	filter: FilterKinerja;
 	/** Rentang [from, to) */
 	from?: Date;
@@ -54,6 +55,7 @@ export async function listKinerja(
 ): Promise<Paginated<KinerjaAdminListItem>> {
 	const conditions: (SQL | undefined)[] = [filterCondition(query.filter)];
 	if (query.wilayahId) conditions.push(eq(pegawai.wilayahBinaanId, query.wilayahId));
+	if (query.pegawaiId) conditions.push(eq(kinerja.pegawaiId, query.pegawaiId));
 	if (query.from) conditions.push(gte(kinerja.tanggal, query.from));
 	if (query.to) conditions.push(lt(kinerja.tanggal, query.to));
 	if (query.q) {
