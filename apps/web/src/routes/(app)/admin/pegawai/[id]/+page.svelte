@@ -18,7 +18,13 @@
 	const fotoError = $derived(form && 'foto' in form ? form.foto?.foto : undefined);
 </script>
 
-<PageHeader title={p.nama} description="NIP {p.nip}" />
+<PageHeader title={p.nama} description="NIP {p.nip}">
+	{#snippet actions()}
+		{#if p.role === 'pegawai'}
+			<Button variant="outline" href="/admin/kinerja?status=semua&q={p.nip}">Lihat kinerja</Button>
+		{/if}
+	{/snippet}
+</PageHeader>
 
 {#if kredensial}
 	<div class="mb-6"><KredensialCard nama={p.nama} {kredensial} /></div>

@@ -245,8 +245,8 @@ kinerja-v2/ (Bun workspaces)
 | pegawai           | `GET/POST /pegawai`, `GET /pegawai/opsi`, `GET/PATCH /pegawai/:id`, `GET/POST /pegawai/:id/foto`; nonaktif lewat `PATCH /users/:id/status` |
 | profil            | `GET/PATCH /me/profil`, `POST /me/foto`                                                                                                    |
 | kinerja (pegawai) | `GET/POST /me/kinerja`, `GET/PATCH/DELETE /me/kinerja/:kode`, `GET/POST/DELETE /me/kinerja/:kode/lampiran`                                 |
-| kinerja (admin)   | `GET /kinerja`, `GET /kinerja/:id`, `POST /kinerja/:id/verifikasi` `{status, alasan?}`, `DELETE /kinerja/:id`                              |
-| evaluasi          | `GET/POST /evaluasi`, `GET/PATCH/DELETE /evaluasi/:id`                                                                                     |
+| kinerja (admin)   | `GET /kinerja`, `GET/DELETE /kinerja/:kode`, `GET /kinerja/:kode/lampiran`, `POST /kinerja/:kode/verifikasi` `{status, alasan, versi}`     |
+| evaluasi          | `GET /evaluasi`, `POST/PATCH/DELETE /kinerja/:kode/evaluasi` (detail evaluasi ikut di `GET /kinerja/:kode`)                                |
 | laporan           | `GET /laporan`, `GET /laporan/rekap`, `GET /laporan/export.pdf`, `GET /laporan/export.xlsx`, `GET /me/laporan.pdf`                         |
 | dashboard         | `GET /dashboard` (isi menyesuaikan peran)                                                                                                  |
 | audit             | `GET /audit`                                                                                                                               |

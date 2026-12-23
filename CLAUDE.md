@@ -44,8 +44,9 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - Aktif/nonaktif pegawai hanya lewat `PATCH /users/:id/status`: `users.isActive` dan `pegawai.deletedAt` selalu berubah bersama.
 - Isian form pegawai dikirim sebagai teks lengkap (`PEGAWAI_FIELDS`), divalidasi di `pegawai.input.ts`; field yang tidak dikirim → 422, bukan dikosongkan.
 - Unggahan: `apps/api/src/lib/file-storage.ts` (`createFotoStorage`, `createLampiranStorage`): cek isi berkas, nama acak, `STORAGE_DIR` di luar folder publik, disajikan lewat endpoint ber-guard. Produksi: set `BODY_SIZE_LIMIT=8M` untuk adapter-node (default 512K) dan ikutkan `storage/` dalam backup.
-- Kinerja milik sendiri hanya lewat `my-kinerja.service.ts`: setiap query memakai `owned(owner, kode)`. Perubahan status wajib mengunci baris (`for update`) dalam transaksi; verifikasi admin (Fase 7) harus memakai pola yang sama.
-- Kode `KIN-YYYYMM-NNNNNN`: bulan input (WIB) + ID baris, jadi nomornya tidak berurutan per bulan.
+- Kinerja milik sendiri hanya lewat `my-kinerja.service.ts`: setiap query memakai `owned(owner, kode)`. Kinerja semua pegawai (admin) lewat `kinerja.service.ts`. Perubahan status & evaluasi wajib mengunci baris **kinerja** dulu (`lockKinerja` / `lockEditable`). Jangan `for update` pada `evaluasi`: mengunci baris yang belum ada memicu gap lock & deadlock.
+- Verifikasi mengirim balik `versi` (sidik isi kinerja) dari halaman detail; bila pegawai mengubah isi setelah admin membukanya → 409, bukan menyetujui isi yang belum dibaca.
+- Kode `KIN-YYYYMM-NNNNNN` & `EVA-YYYYMM-NNNNNN`: bulan pembuatan (WIB) + ID baris, jadi nomornya tidak berurutan per bulan.
 - Tanggal & jam dari form selalu WIB: `fromWib` / `toWib` / `wibRange` di `@kinerja/shared`.
 - Teks dan berkas dikirim terpisah (JSON lalu multipart), jangan digabung: parser multipart Elysia mengubah teks berbentuk JSON sah (mis. `[1, 2]`) menjadi objek sehingga ditolak 422.
 - Password sementara dikembalikan langsung dari form action (tanpa redirect) agar tidak masuk URL, cookie, atau log.
@@ -56,6 +57,7 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - Web: load function memakai `unwrap(await api(event).x.get(...), event.url)` (`#lib/server/load.js`) — 401 → login, error lain → halaman error. Pesan sukses setelah redirect: `setFlash(cookies, type, pesan)` (`#lib/server/flash.js`) → toast otomatis.
 - Komponen aplikasi ada di `#lib/components/app/` (tipe `Column<T>` di `data-table.ts`, bukan di file .svelte, agar ESLint bisa membacanya). Menu sidebar: tambah item di `NAV` (`#lib/nav.ts`), set `ready: true` saat halaman jadi.
 - Akun dev: `admin.demo` (tidak wajib ganti password) + demo pegawai/pimpinan, password `SEED_DEMO_PASSWORD`.
+- Klien Eden wajib `parseDate: false` (sudah di `api(event)`): bawaannya mengubah teks `YYYY-MM-DD` menjadi `Date`, sehingga input tanggal kosong dan tersimpan kosong.
 - Web memanggil API dari server dengan `api(event)` (`#lib/server/api.js`): meneruskan cookie sesi, X-Forwarded-For, user agent. Login: token dari Set-Cookie API disalin ke cookie web (`setSessionCookie`).
 - User sering menjalankan `bun run dev` sendiri (port 5173/3001). Jangan jalankan dev kedua — Vite menolak (`vite:command-lock`). Cek port dulu; jangan matikan proses milik user.
 
@@ -88,7 +90,8 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - [x] Fase 4 — master data: API generik `/master/:entity` + halaman CRUD `/admin/master/[entity]` (kode otomatis, proteksi hapus bila dipakai, audit)
 - [x] Fase 5 — pegawai + akun (`/admin/pegawai`), kredensial sekali tampil, foto, reset password, aktif/nonaktif, profil sendiri (`/profil`)
 - [x] Fase 6 — kinerja pegawai (`/pegawai/kinerja`): input, riwayat, detail, ubah/hapus, ajukan ulang, lampiran
-- [ ] Fase 7 — verifikasi & evaluasi oleh admin — berikutnya
+- [x] Fase 7 — verifikasi & evaluasi oleh admin (`/admin/kinerja`, `/admin/evaluasi`)
+- [ ] Fase 8 — laporan + export PDF/Excel — berikutnya
 
 ## Konteks dari audit aplikasi lama
 

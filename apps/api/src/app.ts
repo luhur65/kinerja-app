@@ -3,7 +3,9 @@ import type { Database } from '@kinerja/db';
 import { Elysia } from 'elysia';
 import { auditRoutes } from './modules/audit/audit.routes';
 import { authRoutes } from './modules/auth/auth.routes';
+import { evaluasiRoutes } from './modules/evaluasi/evaluasi.routes';
 import { healthRoutes } from './modules/health/health.routes';
+import { kinerjaRoutes } from './modules/kinerja/kinerja.routes';
 import { myKinerjaRoutes } from './modules/kinerja/my-kinerja.routes';
 import { masterRoutes } from './modules/master/master.routes';
 import { meRoutes } from './modules/pegawai/me.routes';
@@ -47,7 +49,9 @@ export function createApp(deps: AppDeps) {
 		.use(masterRoutes({ db: deps.db }, auth))
 		.use(pegawaiRoutes({ db: deps.db, foto }, auth))
 		.use(meRoutes({ db: deps.db, foto }, auth))
-		.use(myKinerjaRoutes({ db: deps.db, lampiran }, auth));
+		.use(myKinerjaRoutes({ db: deps.db, lampiran }, auth))
+		.use(kinerjaRoutes({ db: deps.db, lampiran }, auth))
+		.use(evaluasiRoutes({ db: deps.db }, auth));
 }
 
 /** Tipe untuk Eden Treaty di apps/web */

@@ -4,7 +4,7 @@ import { Elysia, t } from 'elysia';
 import { AppError, notFound } from '../../lib/errors';
 import type { FileStorage } from '../../lib/file-storage';
 import { pageQuery, toPage } from '../../lib/pagination';
-import { idParams, toId } from '../../lib/schema';
+import { idParams, optionalId, toId } from '../../lib/schema';
 import type { AuthPlugin } from '../../plugins/auth';
 import {
 	createPegawai,
@@ -28,10 +28,6 @@ const body = t.Object(
 	Object.fromEntries(
 		PEGAWAI_FIELDS.map((f) => [f, t.String({ maxLength: 1000, error: 'Isian tidak valid' })])
 	) as Record<keyof PegawaiInput, ReturnType<typeof t.String>>
-);
-
-const optionalId = t.Optional(
-	t.String({ pattern: '^([1-9][0-9]{0,15})?$', error: 'Filter tidak valid' })
 );
 
 /** Pengelolaan pegawai (PGW-01..06). Aktif/nonaktif & reset password ada di `/users/:id`. */

@@ -1,4 +1,4 @@
-import type { Predikat, Role, StatusKinerja } from './enums';
+import { STATUS_KINERJA_LABEL, type Predikat, type Role, type StatusKinerja } from './enums';
 
 /**
  * State machine status kinerja (PRD §6.1).
@@ -79,4 +79,69 @@ export interface KinerjaDetail {
 	/** Jenis berkas lampiran, mis. `pdf`; null bila tidak ada */
 	lampiran: string | null;
 	evaluasi: EvaluasiRingkas | null;
+}
+
+export const ALASAN_MAX = 2000;
+export const EVALUASI_MAX = { hasilEvaluasi: 5000, keterangan: 2000 } as const;
+
+/** Saringan daftar kinerja admin; `belum_dievaluasi` = sudah diverifikasi tanpa evaluasi. */
+export const FILTER_KINERJA = [
+	'menunggu',
+	'belum_dievaluasi',
+	'diterima',
+	'ditolak',
+	'semua'
+] as const;
+export type FilterKinerja = (typeof FILTER_KINERJA)[number];
+
+export const FILTER_KINERJA_LABEL: Record<FilterKinerja, string> = {
+	menunggu: STATUS_KINERJA_LABEL.menunggu,
+	belum_dievaluasi: 'Belum Dievaluasi',
+	diterima: STATUS_KINERJA_LABEL.diterima,
+	ditolak: STATUS_KINERJA_LABEL.ditolak,
+	semua: 'Semua status'
+};
+
+export interface PegawaiRingkas {
+	id: number;
+	nip: string;
+	nama: string;
+	wilayahBinaan: string | null;
+}
+
+export interface KinerjaAdminListItem extends KinerjaListItem {
+	pegawai: PegawaiRingkas;
+}
+
+export interface KinerjaAdminDetail extends KinerjaDetail {
+	pegawai: PegawaiRingkas;
+	/** Kode akun yang memverifikasi */
+	verifier: string | null;
+	/** Kode akun yang mengevaluasi */
+	evaluator: string | null;
+	/** Sidik isi kinerja; dikirim balik saat verifikasi agar yang disetujui = yang dilihat */
+	versi: string;
+}
+
+/** `status` = `diterima` atau `ditolak`; alasan wajib bila ditolak. */
+export interface VerifikasiInput {
+	status: string;
+	alasan: string;
+	versi: string;
+}
+
+export interface EvaluasiInput {
+	/** YYYY-MM-DD */
+	tanggal: string;
+	predikat: string;
+	hasilEvaluasi: string;
+	keterangan: string;
+}
+
+export interface EvaluasiListItem {
+	kode: string;
+	tanggal: string;
+	predikat: Predikat;
+	kinerja: { kode: string; deskripsiPekerjaan: string; status: StatusKinerja };
+	pegawai: PegawaiRingkas;
 }

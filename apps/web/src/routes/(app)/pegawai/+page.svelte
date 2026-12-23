@@ -16,7 +16,7 @@
 	<Card.Content>
 		<EmptyState
 			title="Belum ada ringkasan"
-			description="Ringkasan kinerja bulan ini & evaluasi terbaru hadir setelah modul kinerja (Fase 6)."
+			description="Ringkasan kinerja bulan ini & evaluasi terbaru hadir di Fase 9."
 		/>
 	</Card.Content>
 </Card.Root>

@@ -6,6 +6,7 @@ import type { FileStorage } from '../../lib/file-storage';
 import { ownPegawaiId } from '../../lib/own-pegawai';
 import { pageQuery, toPage } from '../../lib/pagination';
 import type { RequestMeta } from '../../lib/request-meta';
+import { kodeParams as params } from '../../lib/schema';
 import type { AuthPlugin } from '../../plugins/auth';
 import {
 	createKinerja,
@@ -27,7 +28,6 @@ const body = t.Object({
 	hasilPekerjaan: text,
 	keterangan: text
 });
-const params = t.Object({ kode: t.String({ maxLength: 40 }) });
 const lampiranBody = t.Object({
 	lampiran: t.File({ error: 'Pilih berkas lampiran terlebih dahulu' })
 });

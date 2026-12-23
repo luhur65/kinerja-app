@@ -53,8 +53,8 @@ export const NAV: Record<Role, NavGroup[]> = {
 		{
 			label: 'Kinerja',
 			items: [
-				{ title: 'Verifikasi', href: '/admin/kinerja', icon: ClipboardCheck, ready: false },
-				{ title: 'Evaluasi', href: '/admin/evaluasi', icon: Star, ready: false },
+				{ title: 'Verifikasi', href: '/admin/kinerja', icon: ClipboardCheck, ready: true },
+				{ title: 'Evaluasi', href: '/admin/evaluasi', icon: Star, ready: true },
 				{ title: 'Laporan', href: '/admin/laporan', icon: FileText, ready: false }
 			]
 		},

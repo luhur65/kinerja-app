@@ -19,6 +19,7 @@ import type { FileStorage } from '../../lib/file-storage';
 import { containsPattern } from '../../lib/sql';
 import { logAudit } from '../audit/audit.service';
 import { parseKinerja } from './kinerja.input';
+import { toKinerjaDetail } from './kinerja.mapper';
 
 /** Pemilik kinerja; semua query di modul ini WAJIB disaring dengan `pegawaiId` (SEC-02). */
 export interface Owner {
@@ -104,26 +105,7 @@ export async function getMyKinerja(
 		with: { evaluasi: true }
 	});
 	if (!row) throw missing();
-	return {
-		kode: row.kode,
-		tanggal: row.tanggal.toISOString(),
-		deskripsiPekerjaan: row.deskripsiPekerjaan,
-		hasilPekerjaan: row.hasilPekerjaan,
-		keterangan: row.keterangan,
-		status: row.status,
-		alasanPenolakan: row.alasanPenolakan,
-		verifiedAt: row.verifiedAt?.toISOString() ?? null,
-		lampiran: row.lampiranPath?.split('.').pop() ?? null,
-		evaluasi: row.evaluasi
-			? {
-					kode: row.evaluasi.kode,
-					tanggal: row.evaluasi.tanggal,
-					predikat: row.evaluasi.predikat,
-					hasilEvaluasi: row.evaluasi.hasilEvaluasi,
-					keterangan: row.evaluasi.keterangan
-				}
-			: null
-	};
+	return toKinerjaDetail(row);
 }
 
 export async function createKinerja(
