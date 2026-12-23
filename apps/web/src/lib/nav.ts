@@ -40,10 +40,10 @@ export const NAV: Record<Role, NavGroup[]> = {
 		{
 			label: 'Master Data',
 			items: [
-				{ title: 'Jabatan', href: '/admin/jabatan', icon: Briefcase, ready: false },
-				{ title: 'Pangkat', href: '/admin/pangkat', icon: Award, ready: false },
-				{ title: 'Golongan', href: '/admin/golongan', icon: Layers, ready: false },
-				{ title: 'Wilayah Binaan', href: '/admin/wilayah', icon: MapPin, ready: false }
+				{ title: 'Jabatan', href: '/admin/master/jabatan', icon: Briefcase, ready: true },
+				{ title: 'Pangkat', href: '/admin/master/pangkat', icon: Award, ready: true },
+				{ title: 'Golongan', href: '/admin/master/golongan', icon: Layers, ready: true },
+				{ title: 'Wilayah Binaan', href: '/admin/master/wilayah', icon: MapPin, ready: true }
 			]
 		},
 		{

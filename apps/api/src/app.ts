@@ -4,6 +4,7 @@ import { Elysia } from 'elysia';
 import { auditRoutes } from './modules/audit/audit.routes';
 import { authRoutes } from './modules/auth/auth.routes';
 import { healthRoutes } from './modules/health/health.routes';
+import { masterRoutes } from './modules/master/master.routes';
 import { usersRoutes } from './modules/users/users.routes';
 import { authPlugin } from './plugins/auth';
 import { csrf } from './plugins/csrf';
@@ -31,7 +32,8 @@ export function createApp(deps: AppDeps) {
 		.use(healthRoutes(deps.db))
 		.use(authRoutes({ db: deps.db, ttlHours, secureCookie: deps.secureCookie ?? false }, auth))
 		.use(usersRoutes({ db: deps.db }, auth))
-		.use(auditRoutes({ db: deps.db }, auth));
+		.use(auditRoutes({ db: deps.db }, auth))
+		.use(masterRoutes({ db: deps.db }, auth));
 }
 
 /** Tipe untuk Eden Treaty di apps/web */

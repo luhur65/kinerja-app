@@ -74,7 +74,7 @@
 
 <PageHeader
 	title="Log Audit"
-	description="Riwayat aksi penting: login, logout, ganti & reset password, aktif/nonaktif akun."
+	description="Riwayat aksi penting: login, logout, ganti & reset password, aktif/nonaktif akun, perubahan master data."
 />
 
 <DataTable

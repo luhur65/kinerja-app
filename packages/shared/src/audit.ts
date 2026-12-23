@@ -7,7 +7,10 @@ export const AUDIT_ACTIONS = [
 	'password.change',
 	'password.reset',
 	'user.activate',
-	'user.deactivate'
+	'user.deactivate',
+	'master.create',
+	'master.update',
+	'master.delete'
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -19,7 +22,10 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
 	'password.change': 'Ganti password',
 	'password.reset': 'Reset password',
 	'user.activate': 'Aktifkan akun',
-	'user.deactivate': 'Nonaktifkan akun'
+	'user.deactivate': 'Nonaktifkan akun',
+	'master.create': 'Tambah master data',
+	'master.update': 'Ubah master data',
+	'master.delete': 'Hapus master data'
 };
 
 export interface AuditLogItem {

@@ -39,6 +39,7 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - **Jangan pakai `t.Optional(t.UnionEnum(...))` untuk query**: Elysia mengisi default = anggota enum pertama bila parameter tidak dikirim (filter diam-diam aktif). Pakai `t.Optional(t.String())` + validasi manual (contoh: `isAuditAction` di `audit.routes.ts`).
 - Koneksi DB memaksa `SET time_zone = '+00:00'` (`packages/db/src/client.ts`); MySQL Laragon berzona WIB sehingga `NOW()` meleset 7 jam tanpa ini. Ada tes regresi `apps/api/src/lib/timezone.test.ts`.
 - Paginasi API: `pageQuery` + `toPage()` (`apps/api/src/lib/pagination.ts`), respons `{ data, meta }`; pencarian LIKE wajib lewat `containsPattern()` (escape `%`/`_`).
+- Error unique/foreign key MySQL dikenali lewat `isDuplicate(error, kolom)` / `isReferenced(error)` (`apps/api/src/lib/db-error.ts`), lalu diubah menjadi 409.
 - Tes API berjalan lewat **server HTTP sungguhan** (`test/helpers.ts` → `listen(0)` + `fetch`), bukan `app.handle()`.
 - Tes memakai database `DATABASE_URL_TEST` (wajib berakhiran `_test`), dibersihkan dengan `DELETE` (bukan `TRUNCATE`, lambat di Windows).
 - `hashPassword` memakai parameter Argon2id ringan **hanya** saat `NODE_ENV=test`.
@@ -51,21 +52,23 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 
 ## Keputusan yang sudah diambil (2026-12-15)
 
-| Topik      | Keputusan                                                                                                                                    |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Database   | MySQL 8 (Drizzle 0.45 + `mysql2`, relational query v1 `relations()`)                                                                         |
-| Arsitektur | `apps/api` (Elysia 1.4, prefix `/api/v1`), `apps/web` (SvelteKit, adapter-node), `packages/db`, `packages/shared`; web ↔ api via Eden Treaty |
-| UI         | Tailwind 4 + shadcn-svelte                                                                                                                   |
-| Data lama  | Tidak dimigrasi; seed master data dari seeder Laravel lama + admin awal dari `.env`                                                          |
-| Peran      | `admin`, `pegawai`, `pimpinan` — hanya dari `packages/shared`                                                                                |
-| Login      | kode pegawai = NIP; password sementara + wajib ganti saat login pertama                                                                      |
-| CSRF       | cek `Origin` di `onRequest` API + cookie `SameSite=Lax`; request tanpa Origin (server SvelteKit) diizinkan                                   |
-| Error API  | `AppError` dikenali via `instanceof` di error handler global → `{ error: { code, message, fields? } }`                                       |
-| Sesi       | Cookie `sifo_sid` tanpa Expires (session cookie); TTL 8 jam ditegakkan server, diperpanjang bila sisa < separuh                              |
-| Rate-limit | 5 gagal / 15 menit per IP+kode (AUTH-04) + 20 gagal / 15 menit per kode lintas IP; tabel `login_attempts`                                    |
-| Akun admin | Endpoint `/users/:id/reset-password` & `/users/:id/status` (bukan di `/pegawai`)                                                             |
-| CI         | MySQL bawaan runner Ubuntu (tanpa Docker) untuk tes integrasi                                                                                |
-| Estimasi   | ±43 hari kerja (±8,5 minggu) untuk 1 developer                                                                                               |
+| Topik       | Keputusan                                                                                                                                             |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database    | MySQL 8 (Drizzle 0.45 + `mysql2`, relational query v1 `relations()`)                                                                                  |
+| Arsitektur  | `apps/api` (Elysia 1.4, prefix `/api/v1`), `apps/web` (SvelteKit, adapter-node), `packages/db`, `packages/shared`; web ↔ api via Eden Treaty          |
+| UI          | Tailwind 4 + shadcn-svelte                                                                                                                            |
+| Data lama   | Tidak dimigrasi; seed master data dari seeder Laravel lama + admin awal dari `.env`                                                                   |
+| Peran       | `admin`, `pegawai`, `pimpinan` — hanya dari `packages/shared`                                                                                         |
+| Login       | kode pegawai = NIP; password sementara + wajib ganti saat login pertama                                                                               |
+| CSRF        | cek `Origin` di `onRequest` API + cookie `SameSite=Lax`; request tanpa Origin (server SvelteKit) diizinkan                                            |
+| Error API   | `AppError` dikenali via `instanceof` di error handler global → `{ error: { code, message, fields? } }`                                                |
+| Sesi        | Cookie `sifo_sid` tanpa Expires (session cookie); TTL 8 jam ditegakkan server, diperpanjang bila sisa < separuh                                       |
+| Rate-limit  | 5 gagal / 15 menit per IP+kode (AUTH-04) + 20 gagal / 15 menit per kode lintas IP; tabel `login_attempts`                                             |
+| Master data | Satu modul generik `/master/:entity` (jabatan, pangkat, golongan, wilayah), konfigurasi di `packages/shared/src/master.ts`; kode = nomor terbesar + 1 |
+| Template    | Kerangka generik diekstrak ke `G:\svelte-elysia-drizzle-template` (tanpa domain kinerja)                                                              |
+| Akun admin  | Endpoint `/users/:id/reset-password` & `/users/:id/status` (bukan di `/pegawai`)                                                                      |
+| CI          | MySQL bawaan runner Ubuntu (tanpa Docker) untuk tes integrasi                                                                                         |
+| Estimasi    | ±43 hari kerja (±8,5 minggu) untuk 1 developer                                                                                                        |
 
 ## Progres
 
@@ -73,7 +76,8 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - [x] Fase 1 — skema & seed (tercakup di Fase 0)
 - [x] Fase 2 — auth, sesi, RBAC, rate-limit, ganti/reset password, aktif/nonaktif akun, audit; web: login, guard peran, ganti password, logout
 - [x] Fase 3 — UI dasar: sidebar per peran (`#lib/nav.ts`), header + breadcrumb + menu user, DataTable/Pager berbasis URL, PageHeader, FormField, ConfirmDialog, StatusBadge, EmptyState, flash toast, halaman error; contoh nyata: Log Audit (AUD-02)
-- [ ] Fase 4 — master data (jabatan, pangkat, golongan, wilayah) — berikutnya
+- [x] Fase 4 — master data: API generik `/master/:entity` + halaman CRUD `/admin/master/[entity]` (kode otomatis, proteksi hapus bila dipakai, audit)
+- [ ] Fase 5 — pegawai + akun + foto + profil — berikutnya
 
 ## Konteks dari audit aplikasi lama
 

@@ -61,7 +61,7 @@
 				<Button
 					type="submit"
 					variant={destructive ? 'destructive' : 'default'}
-					disabled={submitting}
+					disabled={submitting || !open}
 				>
 					{submitting ? 'Memproses…' : confirmLabel}
 				</Button>
