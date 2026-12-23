@@ -11,7 +11,8 @@ jobs:
     env:
       # Bun tidak menimpa variabel yang sudah ada di environment, jadi nilai ini
       # menang atas .env (yang disalin dari .env.example)
-      DATABASE_URL_TEST: mysql://root:root@127.0.0.1:3306/sifokinerja_v2_test
+      # allowPublicKeyRetrieval: root ber-password lewat koneksi non-TLS, aman karena loopback
+      DATABASE_URL_TEST: mysql://root:root@127.0.0.1:3306/sifokinerja_v2_test?allowPublicKeyRetrieval=true
       TRUST_PROXY: 'true'
     steps:
       - uses: actions/checkout@v4

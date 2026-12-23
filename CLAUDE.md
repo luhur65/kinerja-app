@@ -38,6 +38,7 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
   (`Object.defineProperty` pada objek params bawaan Bun). Pakai `idParams` + `toId()` dari `apps/api/src/lib/schema.ts`.
 - **Jangan pakai `t.Optional(t.UnionEnum(...))` untuk query**: Elysia mengisi default = anggota enum pertama bila parameter tidak dikirim (filter diam-diam aktif). Pakai `t.Optional(t.String())` + validasi manual (contoh: `isAuditAction` di `audit.routes.ts`).
 - Koneksi DB memaksa `SET time_zone = '+00:00'` (`packages/db/src/client.ts`); MySQL Laragon berzona WIB sehingga `NOW()` meleset 7 jam tanpa ini. Ada tes regresi `apps/api/src/lib/timezone.test.ts`.
+- `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` muncul bila user MySQL ber-password dan koneksi tanpa TLS (Laragon root tanpa password tidak terkena). Tambahkan `?allowPublicKeyRetrieval=true` di URL hanya untuk MySQL di mesin yang sama; selain itu pakai TLS.
 - Paginasi API: `pageQuery` + `toPage()` (`apps/api/src/lib/pagination.ts`), respons `{ data, meta }`; pencarian LIKE wajib lewat `containsPattern()` (escape `%`/`_`).
 - Error unique/foreign key MySQL dikenali lewat `isDuplicate(error, kolom)` / `isReferenced(error)` (`apps/api/src/lib/db-error.ts`), lalu diubah menjadi 409.
 - Tes API berjalan lewat **server HTTP sungguhan** (`test/helpers.ts` → `listen(0)` + `fetch`), bukan `app.handle()`.
