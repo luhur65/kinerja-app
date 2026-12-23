@@ -5,7 +5,10 @@ import { auditRoutes } from './modules/audit/audit.routes';
 import { authRoutes } from './modules/auth/auth.routes';
 import { healthRoutes } from './modules/health/health.routes';
 import { masterRoutes } from './modules/master/master.routes';
+import { meRoutes } from './modules/pegawai/me.routes';
+import { pegawaiRoutes } from './modules/pegawai/pegawai.routes';
 import { usersRoutes } from './modules/users/users.routes';
+import { createFotoStorage } from './lib/foto-storage';
 import { authPlugin } from './plugins/auth';
 import { csrf } from './plugins/csrf';
 import { errorHandler } from './plugins/error-handler';
@@ -16,6 +19,8 @@ export interface AppDeps {
 	sessionTtlHours?: number;
 	/** Cookie `Secure` — wajib true di produksi (HTTPS) */
 	secureCookie?: boolean;
+	/** Folder berkas unggahan (foto pegawai) */
+	storageDir?: string;
 	/** Percayai X-Forwarded-For untuk IP klien */
 	trustProxy?: boolean;
 }
@@ -25,7 +30,10 @@ export function createApp(deps: AppDeps) {
 	const ttlHours = deps.sessionTtlHours ?? 8;
 	const auth = authPlugin({ db: deps.db, ttlHours, trustProxy: deps.trustProxy ?? false });
 
-	return new Elysia({ prefix: '/api/v1' })
+	const foto = createFotoStorage(deps.storageDir ?? 'storage');
+
+	// Batas body menyeluruh; batas per berkas lebih kecil dan dicek terpisah
+	return new Elysia({ prefix: '/api/v1', serve: { maxRequestBodySize: 8 * 1024 * 1024 } })
 		.use(errorHandler)
 		.use(cors({ origin: deps.appOrigin, credentials: true }))
 		.use(csrf(deps.appOrigin))
@@ -33,7 +41,9 @@ export function createApp(deps: AppDeps) {
 		.use(authRoutes({ db: deps.db, ttlHours, secureCookie: deps.secureCookie ?? false }, auth))
 		.use(usersRoutes({ db: deps.db }, auth))
 		.use(auditRoutes({ db: deps.db }, auth))
-		.use(masterRoutes({ db: deps.db }, auth));
+		.use(masterRoutes({ db: deps.db }, auth))
+		.use(pegawaiRoutes({ db: deps.db, foto }, auth))
+		.use(meRoutes({ db: deps.db, foto }, auth));
 }
 
 /** Tipe untuk Eden Treaty di apps/web */

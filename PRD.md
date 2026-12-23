@@ -237,18 +237,19 @@ kinerja-v2/ (Bun workspaces)
 
 ### Ringkasan endpoint API (`/api/v1`)
 
-| Grup              | Endpoint                                                                                                                   |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| auth              | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`                                      |
-| akun (admin)      | `POST /users/:id/reset-password`, `PATCH /users/:id/status` `{isActive}` — dipakai juga oleh halaman pegawai (AUTH-07/08)  |
-| master            | `GET/POST /master/:entity`, `GET/PATCH/DELETE /master/:entity/:id` (`entity`: `jabatan`, `pangkat`, `golongan`, `wilayah`) |
-| pegawai           | `GET/POST /pegawai`, `GET/PATCH/DELETE /pegawai/:id`, `POST /pegawai/:id/foto`, `GET/PATCH /me/profil`                     |
-| kinerja (pegawai) | `GET/POST /me/kinerja`, `GET/PATCH/DELETE /me/kinerja/:kode`                                                               |
-| kinerja (admin)   | `GET /kinerja`, `GET /kinerja/:id`, `POST /kinerja/:id/verifikasi` `{status, alasan?}`, `DELETE /kinerja/:id`              |
-| evaluasi          | `GET/POST /evaluasi`, `GET/PATCH/DELETE /evaluasi/:id`                                                                     |
-| laporan           | `GET /laporan`, `GET /laporan/rekap`, `GET /laporan/export.pdf`, `GET /laporan/export.xlsx`, `GET /me/laporan.pdf`         |
-| dashboard         | `GET /dashboard` (isi menyesuaikan peran)                                                                                  |
-| audit             | `GET /audit`                                                                                                               |
+| Grup              | Endpoint                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| auth              | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`                                                      |
+| akun (admin)      | `POST /users/:id/reset-password`, `PATCH /users/:id/status` `{isActive}` — dipakai juga oleh halaman pegawai (AUTH-07/08)                  |
+| master            | `GET/POST /master/:entity`, `GET/PATCH/DELETE /master/:entity/:id` (`entity`: `jabatan`, `pangkat`, `golongan`, `wilayah`)                 |
+| pegawai           | `GET/POST /pegawai`, `GET /pegawai/opsi`, `GET/PATCH /pegawai/:id`, `GET/POST /pegawai/:id/foto`; nonaktif lewat `PATCH /users/:id/status` |
+| profil            | `GET/PATCH /me/profil`, `POST /me/foto`                                                                                                    |
+| kinerja (pegawai) | `GET/POST /me/kinerja`, `GET/PATCH/DELETE /me/kinerja/:kode`                                                                               |
+| kinerja (admin)   | `GET /kinerja`, `GET /kinerja/:id`, `POST /kinerja/:id/verifikasi` `{status, alasan?}`, `DELETE /kinerja/:id`                              |
+| evaluasi          | `GET/POST /evaluasi`, `GET/PATCH/DELETE /evaluasi/:id`                                                                                     |
+| laporan           | `GET /laporan`, `GET /laporan/rekap`, `GET /laporan/export.pdf`, `GET /laporan/export.xlsx`, `GET /me/laporan.pdf`                         |
+| dashboard         | `GET /dashboard` (isi menyesuaikan peran)                                                                                                  |
+| audit             | `GET /audit`                                                                                                                               |
 
 ## 10. Rencana & Estimasi
 

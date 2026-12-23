@@ -5,8 +5,11 @@ import { api, sessionTokenFrom, toApiFailure } from '#lib/server/api.js';
 import { setSessionCookie } from '#lib/server/session.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals }) => {
-	if (locals.user) redirect(303, ROLE_HOME[locals.user.role]);
+export const load: PageServerLoad = ({ locals, url }) => {
+	if (locals.user) {
+		const home = ROLE_HOME[locals.user.role];
+		redirect(303, safeRedirectPath(url.searchParams.get('redirectTo'), home));
+	}
 };
 
 export const actions: Actions = {

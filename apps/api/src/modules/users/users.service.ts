@@ -1,4 +1,4 @@
-import { users, type Database } from '@kinerja/db';
+import { pegawai, users, type Database } from '@kinerja/db';
 import { eq } from 'drizzle-orm';
 import { generateTempPassword, hashPassword } from '../../lib/crypto';
 import { conflict, notFound } from '../../lib/errors';
@@ -49,7 +49,14 @@ export async function setActive(
 	const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
 	if (!user) throw notFound('Akun tidak ditemukan');
 
-	await db.update(users).set({ isActive }).where(eq(users.id, userId));
+	await db.transaction(async (tx) => {
+		await tx.update(users).set({ isActive }).where(eq(users.id, userId));
+		// Nonaktif = soft delete data pegawai (PGW-05); riwayat kinerja tetap ada
+		await tx
+			.update(pegawai)
+			.set({ deletedAt: isActive ? null : new Date() })
+			.where(eq(pegawai.userId, userId));
+	});
 	if (!isActive) await revokeUserSessions(db, userId);
 	await logAudit(db, {
 		userId: actor.userId,

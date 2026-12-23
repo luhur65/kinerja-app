@@ -8,6 +8,7 @@
 	} from '@kinerja/shared';
 	import DataTable from '#lib/components/app/data-table.svelte';
 	import type { Column } from '#lib/components/app/data-table.js';
+	import NativeSelect from '#lib/components/app/native-select.svelte';
 	import PageHeader from '#lib/components/app/page-header.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import type { PageProps } from './$types';
@@ -58,23 +59,19 @@
 {/snippet}
 
 {#snippet filters()}
-	<label class="sr-only" for="filter-action">Jenis aksi</label>
-	<select
-		id="filter-action"
+	<NativeSelect
 		name="action"
-		class="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:w-56"
+		aria-label="Jenis aksi"
+		placeholder="Semua aksi"
+		options={AUDIT_ACTIONS.map((a) => ({ value: a, label: AUDIT_ACTION_LABEL[a] }))}
 		value={page.url.searchParams.get('action') ?? ''}
-	>
-		<option value="">Semua aksi</option>
-		{#each AUDIT_ACTIONS as action (action)}
-			<option value={action}>{AUDIT_ACTION_LABEL[action]}</option>
-		{/each}
-	</select>
+		class="sm:w-56"
+	/>
 {/snippet}
 
 <PageHeader
 	title="Log Audit"
-	description="Riwayat aksi penting: login, logout, ganti & reset password, aktif/nonaktif akun, perubahan master data."
+	description="Riwayat aksi penting: login, logout, ganti & reset password, aktif/nonaktif akun, perubahan master data & pegawai."
 />
 
 <DataTable

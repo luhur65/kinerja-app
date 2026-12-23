@@ -128,3 +128,11 @@
 		@apply font-sans;
 	}
 }
+
+/* Cetak hanya isi halaman, tanpa kerangka aplikasi */
+@media print {
+	[data-slot='sidebar'],
+	[data-slot='sidebar-inset'] > header {
+		display: none !important;
+	}
+}

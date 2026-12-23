@@ -41,6 +41,10 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` muncul bila user MySQL ber-password dan koneksi tanpa TLS (Laragon root tanpa password tidak terkena). Tambahkan `?allowPublicKeyRetrieval=true` di URL hanya untuk MySQL di mesin yang sama; selain itu pakai TLS.
 - Paginasi API: `pageQuery` + `toPage()` (`apps/api/src/lib/pagination.ts`), respons `{ data, meta }`; pencarian LIKE wajib lewat `containsPattern()` (escape `%`/`_`).
 - Error unique/foreign key MySQL dikenali lewat `isDuplicate(error, kolom)` / `isReferenced(error)` (`apps/api/src/lib/db-error.ts`), lalu diubah menjadi 409.
+- Aktif/nonaktif pegawai hanya lewat `PATCH /users/:id/status`: `users.isActive` dan `pegawai.deletedAt` selalu berubah bersama.
+- Isian form pegawai dikirim sebagai teks lengkap (`PEGAWAI_FIELDS`), divalidasi di `pegawai.input.ts`; field yang tidak dikirim → 422, bukan dikosongkan.
+- Unggahan: `createFotoStorage` (cek isi berkas, nama acak, `STORAGE_DIR` di luar folder publik), disajikan lewat endpoint ber-guard. Produksi: set `BODY_SIZE_LIMIT=8M` untuk adapter-node (default 512K) dan ikutkan `storage/` dalam backup.
+- Password sementara dikembalikan langsung dari form action (tanpa redirect) agar tidak masuk URL, cookie, atau log.
 - Tes API berjalan lewat **server HTTP sungguhan** (`test/helpers.ts` → `listen(0)` + `fetch`), bukan `app.handle()`.
 - Tes memakai database `DATABASE_URL_TEST` (wajib berakhiran `_test`), dibersihkan dengan `DELETE` (bukan `TRUNCATE`, lambat di Windows).
 - `hashPassword` memakai parameter Argon2id ringan **hanya** saat `NODE_ENV=test`.
@@ -78,7 +82,8 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - [x] Fase 2 — auth, sesi, RBAC, rate-limit, ganti/reset password, aktif/nonaktif akun, audit; web: login, guard peran, ganti password, logout
 - [x] Fase 3 — UI dasar: sidebar per peran (`#lib/nav.ts`), header + breadcrumb + menu user, DataTable/Pager berbasis URL, PageHeader, FormField, ConfirmDialog, StatusBadge, EmptyState, flash toast, halaman error; contoh nyata: Log Audit (AUD-02)
 - [x] Fase 4 — master data: API generik `/master/:entity` + halaman CRUD `/admin/master/[entity]` (kode otomatis, proteksi hapus bila dipakai, audit)
-- [ ] Fase 5 — pegawai + akun + foto + profil — berikutnya
+- [x] Fase 5 — pegawai + akun (`/admin/pegawai`), kredensial sekali tampil, foto, reset password, aktif/nonaktif, profil sendiri (`/profil`)
+- [ ] Fase 6 — kinerja pegawai — berikutnya
 
 ## Konteks dari audit aplikasi lama
 

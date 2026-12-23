@@ -19,6 +19,14 @@ export function isDuplicate(error: unknown, column: string): boolean {
 	return e?.code === 'ER_DUP_ENTRY' && e.sqlMessage.includes(`_${column}_unique`);
 }
 
+/** Nilai foreign key menunjuk ke baris yang tidak ada (kolom, mis. `jabatan_id`). */
+export function isMissingReference(error: unknown, column: string): boolean {
+	const e = mysqlError(error);
+	return (
+		e?.code === 'ER_NO_REFERENCED_ROW_2' && e.sqlMessage.includes(`FOREIGN KEY (\`${column}\`)`)
+	);
+}
+
 /** Baris masih direferensikan foreign key lain. */
 export function isReferenced(error: unknown): boolean {
 	return mysqlError(error)?.code === 'ER_ROW_IS_REFERENCED_2';

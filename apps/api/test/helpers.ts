@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createDb, users, type Database } from '@kinerja/db';
 import { SESSION_COOKIE, type Role } from '@kinerja/shared';
 import { sql } from 'drizzle-orm';
@@ -6,6 +9,9 @@ import { hashPassword } from '../src/lib/crypto';
 
 export const hasTestDb = Boolean(process.env.DATABASE_URL_TEST);
 export const ORIGIN = 'http://localhost:5173';
+
+/** Folder unggahan sementara khusus tes (dihapus di test/setup.ts) */
+export const TEST_STORAGE = mkdtempSync(join(tmpdir(), 'sifo-test-'));
 
 let shared: { db: Database; pool: { end(): Promise<void> } } | undefined;
 
@@ -38,6 +44,7 @@ export async function resetDb(): Promise<void> {
 
 export function makeApp(opts: { sessionTtlHours?: number } = {}) {
 	return createApp({
+		storageDir: TEST_STORAGE,
 		db: testDb(),
 		appOrigin: ORIGIN,
 		trustProxy: true,
@@ -92,13 +99,14 @@ export async function call(app: TestApp, path: string, opts: CallOptions = {}) {
 		running.add(app);
 	}
 	const headers: Record<string, string> = { 'x-forwarded-for': opts.ip ?? '10.0.0.1' };
-	if (opts.body !== undefined) headers['content-type'] = 'application/json';
+	const form = opts.body instanceof FormData ? opts.body : null;
+	if (opts.body !== undefined && !form) headers['content-type'] = 'application/json';
 	if (opts.cookie) headers.cookie = opts.cookie;
 	const res = await fetch(
 		new Request(`http://127.0.0.1:${app.server!.port}/api/v1${path}`, {
 			method: opts.method ?? (opts.body !== undefined ? 'POST' : 'GET'),
 			headers,
-			body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+			body: form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined)
 		})
 	);
 	const text = await res.text();

@@ -49,7 +49,7 @@
 		<form
 			method="GET"
 			class="flex flex-col gap-2 border-b p-3 sm:flex-row sm:flex-wrap sm:items-center"
-			data-sveltekit-keepfocus
+			data-sveltekit-reset="false"
 			data-sveltekit-replacestate
 			role="search"
 		>

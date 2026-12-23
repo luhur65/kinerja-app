@@ -48,7 +48,7 @@ export const NAV: Record<Role, NavGroup[]> = {
 		},
 		{
 			label: 'Kepegawaian',
-			items: [{ title: 'Data Pegawai', href: '/admin/pegawai', icon: Users, ready: false }]
+			items: [{ title: 'Data Pegawai', href: '/admin/pegawai', icon: Users, ready: true }]
 		},
 		{
 			label: 'Kinerja',
@@ -79,7 +79,7 @@ export const NAV: Record<Role, NavGroup[]> = {
 		},
 		{
 			label: 'Akun',
-			items: [{ title: 'Profil', href: '/profil', icon: User, ready: false }]
+			items: [{ title: 'Profil', href: '/profil', icon: User, ready: true }]
 		}
 	],
 	pimpinan: [
@@ -95,7 +95,7 @@ export const NAV: Record<Role, NavGroup[]> = {
 		},
 		{
 			label: 'Akun',
-			items: [{ title: 'Profil', href: '/profil', icon: User, ready: false }]
+			items: [{ title: 'Profil', href: '/profil', icon: User, ready: true }]
 		}
 	]
 };
