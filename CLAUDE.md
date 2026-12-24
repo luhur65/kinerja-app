@@ -60,6 +60,8 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - Template laporan: `apps/web/src/lib/laporan/*.mrt` (bisa diedit di Stimulsoft Designer), sumber data `Info` (kop, satu baris) dan `Kinerja`/`Rekap`, disusun di `#lib/server/laporan.js`. Semua nilai dikirim sebagai data, jangan dirangkai ke ekspresi `{...}`.
 - Render laporan di Node menghasilkan huruf bertumpuk (tidak ada pengukur font); nilai tampilannya hanya di browser.
 - Cetak dibatasi `LAPORAN_MAX_BARIS`; lebih dari itu 422, tidak pernah dipotong diam-diam.
+- Dashboard pimpinan memakai `rekapLaporan()` yang sama dengan halaman laporan agar angkanya konsisten; "keaktifan" = jumlah kinerja **diterima** bulan berjalan, lalu total. Bulan selalu dihitung menurut tanggal pekerjaan dalam WIB.
+- Grafik dibuat dengan HTML/CSS biasa (`tren-chart.svelte`), warna `--chart-1`; tanpa library grafik.
 - Akun dev: `admin.demo` (tidak wajib ganti password) + demo pegawai/pimpinan, password `SEED_DEMO_PASSWORD`.
 - Klien Eden wajib `parseDate: false` (sudah di `api(event)`): bawaannya mengubah teks `YYYY-MM-DD` menjadi `Date`, sehingga input tanggal kosong dan tersimpan kosong.
 - Web memanggil API dari server dengan `api(event)` (`#lib/server/api.js`): meneruskan cookie sesi, X-Forwarded-For, user agent. Login: token dari Set-Cookie API disalin ke cookie web (`setSessionCookie`).
@@ -97,6 +99,8 @@ Komunikasi dengan user dalam **Bahasa Indonesia**.
 - [x] Fase 6 — kinerja pegawai (`/pegawai/kinerja`): input, riwayat, detail, ubah/hapus, ajukan ulang, lampiran
 - [x] Fase 7 — verifikasi & evaluasi oleh admin (`/admin/kinerja`, `/admin/evaluasi`)
 - [ ] Fase 8 — laporan (`/laporan`, `/laporan/rekap`, `/laporan/cetak`, `/pegawai/laporan`) dengan Stimulsoft: kode selesai, uji PDF/Excel menunggu kunci lisensi di `.env`
+- [x] Fase 9 — dashboard admin, pegawai, pimpinan (`GET /dashboard`, isi menurut peran di sesi); log audit sudah ada sejak Fase 3
+- [ ] Fase 10 — tes E2E Playwright & hardening — berikutnya
 
 ## Konteks dari audit aplikasi lama
 

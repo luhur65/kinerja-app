@@ -13,7 +13,7 @@ export interface LaporanOpsi {
 }
 
 export interface RekapItem {
-	pegawai: PegawaiRingkas;
+	pegawai: PegawaiRingkas & { wilayahId: number | null };
 	total: number;
 	status: Record<StatusKinerja, number>;
 	predikat: Record<Predikat, number>;

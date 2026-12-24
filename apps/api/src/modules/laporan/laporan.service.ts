@@ -120,6 +120,7 @@ export async function rekapLaporan(
 				id: pegawai.id,
 				nip: pegawai.nip,
 				nama: pegawai.nama,
+				wilayahId: pegawai.wilayahBinaanId,
 				wilayahBinaan: wilayahBinaan.nama,
 				total: count(kinerja.id),
 				...(Object.fromEntries([
@@ -140,12 +141,18 @@ export async function rekapLaporan(
 			)
 			.leftJoin(evaluasi, eq(evaluasi.kinerjaId, kinerja.id))
 			.where(and(...conditions))
-			.groupBy(pegawai.id, pegawai.nip, pegawai.nama, wilayahBinaan.nama)
+			.groupBy(pegawai.id, pegawai.nip, pegawai.nama, pegawai.wilayahBinaanId, wilayahBinaan.nama)
 			.orderBy(asc(pegawai.nama), asc(pegawai.id)),
 		getPimpinan(db)
 	]);
 	const rekap: RekapItem[] = rows.map((r) => ({
-		pegawai: { id: r.id, nip: r.nip, nama: r.nama, wilayahBinaan: r.wilayahBinaan },
+		pegawai: {
+			id: r.id,
+			nip: r.nip,
+			nama: r.nama,
+			wilayahId: r.wilayahId,
+			wilayahBinaan: r.wilayahBinaan
+		},
 		total: r.total,
 		status: { menunggu: r.menunggu, diterima: r.diterima, ditolak: r.ditolak },
 		predikat: {

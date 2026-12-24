@@ -10,3 +10,4 @@ export * from './master';
 export * from './pegawai';
 export * from './wib';
 export * from './laporan';
+export * from './dashboard';
